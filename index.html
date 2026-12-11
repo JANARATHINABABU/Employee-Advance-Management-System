@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Standard Engineering Enterprises</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="has-auth-bg">
+    <!-- LOGIN CARD -->
+    <div id="login-container">
+        <h1>Standard Engineering Enterprises - Log in</h1>
+        <p class="subtitle">Advance &amp; Ledger Management</p>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-contact">Email Address</label>
+                <input
+                    type="email"
+                    id="login-contact"
+                    name="email"
+                    placeholder="Enter email address"
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Enter password"
+                        required
+                    />
+                    <button
+                        type="button"
+                        id="toggleLoginPassword"
+                        class="password-toggle-btn"
+                        aria-label="Show password"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <div class="forgot-row">
+                <a href="#" id="go-to-forgot-btn">Forgot Password?</a>
+            </div>
+
+            <button type="submit">Login</button>
+            <div id="login-error" class="error-msg" style="display: none;"></div>
+        </form>
+
+        <p class="auth-footer">
+            New to the portal? <a href="#" id="go-to-register-btn">Create an Account</a>
+        </p>
+    </div>
+
+    <!-- REGISTER CARD -->
+    <div id="register-container" class="hidden">
+        <h1>Standard Engineering Enterprises - Register</h1>
+        <p class="subtitle">Advance &amp; Ledger Management</p>
+
+        <div class="reg-steps">
+            <div id="reg-step-pill-1" class="active">1. Details</div>
+            <div id="reg-step-pill-2">2. OTP</div>
+            <div id="reg-step-pill-3">3. Password</div>
+        </div>
+
+        <div id="reg-stage-1">
+            <div class="form-group">
+                <label for="reg-username">Username</label>
+                <input
+                    type="text"
+                    id="reg-username"
+                    placeholder="Enter username"
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="reg-contact">Email Address</label>
+                <input
+                    type="email"
+                    id="reg-contact"
+                    placeholder="Enter email address"
+                    required
+                />
+            </div>
+
+            <button type="button" id="reg-confirm-contact-btn" class="btn-primary">Confirm</button>
+            <div id="reg-stage1-error" class="error-msg" style="display: none;"></div>
+        </div>
+
+        <div id="reg-stage-2" class="hidden">
+            <div id="reg-otp-dispatch-banner" class="otp-banner hidden"></div>
+
+            <div class="form-group">
+                <label for="reg-otp-input">6-Digit OTP Code</label>
+                <input
+                    type="text"
+                    id="reg-otp-input"
+                    maxlength="6"
+                    inputmode="numeric"
+                    placeholder="Enter 6-digit OTP"
+                />
+            </div>
+
+            <div class="otp-meta-row">
+                <span>Expires in: <strong id="reg-otp-timer">01:00</strong></span>
+                <a href="#" id="reg-resend-otp-link" class="disabled-link" aria-disabled="true">Resend OTP</a>
+            </div>
+
+            <div id="reg-stage2-error" class="error-msg" style="display: none;"></div>
+            <div id="reg-stage2-status" class="success-msg" style="display: none;"></div>
+        </div>
+
+        <form id="register-final-form" class="hidden">
+            <div class="form-group">
+                <label for="reg-new-password">New Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="reg-new-password"
+                        placeholder="Create password"
+                        required
+                    />
+                    <button
+                        type="button"
+                        id="toggleRegNewPassword"
+                        class="password-toggle-btn"
+                        aria-label="Show password"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reg-reenter-password">Re-Enter Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="reg-reenter-password"
+                        placeholder="Confirm password"
+                        required
+                    />
+                    <button
+                        type="button"
+                        id="toggleRegReenterPassword"
+                        class="password-toggle-btn"
+                        aria-label="Show password"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <button type="submit">Complete Registration</button>
+            <div id="reg-stage3-error" class="error-msg" style="display: none;"></div>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account? <a href="#" id="back-to-login-btn">Login</a>
+        </p>
+    </div>
+
+    <!-- FORGOT PASSWORD CARD -->
+    <div id="forgot-container" class="hidden">
+        <h1>Standard Engineering Enterprises - Reset Password</h1>
+        <p class="subtitle">Advance &amp; Ledger Management</p>
+
+        <div id="forgot-section-1">
+            <div class="form-group">
+                <label for="forgot-contact">Email Address</label>
+                <input
+                    type="email"
+                    id="forgot-contact"
+                    placeholder="Enter registered email address"
+                />
+            </div>
+
+            <button type="button" id="forgot-send-otp-btn">Send OTP</button>
+
+            <div id="forgot-otp-banner" class="otp-banner hidden"></div>
+
+            <div class="form-group" style="margin-top: 14px;">
+                <label for="forgot-otp-input">6-Digit OTP Code</label>
+                <input
+                    type="text"
+                    id="forgot-otp-input"
+                    maxlength="6"
+                    inputmode="numeric"
+                    placeholder="Enter 6-digit OTP"
+                />
+            </div>
+
+            <div class="otp-meta-row">
+                <span>Expires in: <strong id="forgot-otp-timer">01:00</strong></span>
+                <div>
+                    <a href="#" id="forgot-resend-otp-link" class="disabled-link" aria-disabled="true">Resend OTP</a>
+                    ·
+                    <button type="button" id="forgot-change-contact-btn" class="link-inline-btn">Change Email</button>
+                </div>
+            </div>
+
+            <div id="forgot-sec1-error" class="error-msg" style="display: none;"></div>
+            <div id="forgot-sec1-success" class="success-msg" style="display: none;"></div>
+        </div>
+
+        <form id="forgot-password-form" class="hidden">
+            <div class="form-group">
+                <label for="forgot-new-password">New Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="forgot-new-password"
+                        placeholder="Enter new password"
+                        required
+                    />
+                    <button
+                        type="button"
+                        id="toggleForgotNewPass"
+                        class="password-toggle-btn"
+                        aria-label="Show password"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="forgot-reenter-password">Confirm New Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="forgot-reenter-password"
+                        placeholder="Re-enter new password"
+                        required
+                    />
+                    <button
+                        type="button"
+                        id="toggleForgotReenterPass"
+                        class="password-toggle-btn"
+                        aria-label="Show password"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <button type="submit">Reset Password</button>
+            <div id="forgot-error" class="error-msg" style="display: none;"></div>
+            <div id="forgot-success" class="success-msg" style="display: none;"></div>
+        </form>
+
+        <p class="auth-footer">
+            Back to <a href="#" id="forgot-back-to-login-btn">Login</a>
+        </p>
+    </div>
+
+    <!-- REGISTRATION SUCCESS MODAL -->
+    <div id="reg-success-modal" class="hidden">
+        <div class="modal-content">
+            <h3>Registration Successful</h3>
+            <p>Your account has been created successfully. You can now log in.</p>
+            <button type="button" id="reg-modal-ok-btn">OK</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="hidden">
+        <header class="top-header">
+            <div>
+                <h1 class="brand-title" data-i18n="brandTitle">Standard Engineering Enterprises</h1>
+                <p id="roleDisplay" class="role-subtitle"></p>
+            </div>
+
+            <div class="header-controls">
+                <select id="language-select" aria-label="Language selector">
+                    <option value="en">English</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+                <button type="button" id="themeToggle" class="btn-theme">🌙 Dark Mode</button>
+                <button type="button" id="logout-btn" class="btn-logout" data-i18n="logout">Logout</button>
+            </div>
+        </header>
+
+        <nav class="feature-tabs-bar no-print">
+            <button type="button" class="feature-tab active" onclick="showPage('page-emp-details', this)" data-i18n="tabEmpDetails">
+                Employee details
+            </button>
+            <button type="button" class="feature-tab" onclick="showPage('page-statement', this)" data-i18n="tabStatement">
+                Advance &amp; Deduction Statement
+            </button>
+            <button type="button" class="feature-tab" onclick="showPage('page-history', this)" data-i18n="tabHistory">
+                Transaction history
+            </button>
+        </nav>
+
+        <main class="dashboard-content">
+            <!-- TAB 1: EMPLOYEE DETAILS & ENTRY -->
+            <section id="page-emp-details" class="page-view card-panel">
+                <h2 data-i18n="recordHeading">Record / Update Advance &amp; Deduction</h2>
+
+                <form id="advance-form">
+                    <div class="entry-grid">
+                        <div class="form-field">
+                            <label for="entryDate" data-i18n="selectDateLabel">Select Date &amp; Time (Calendar)*</label>
+                            <input type="date" id="entryDate" required />
+                            <span id="live-entry-datetime-preview" class="live-datetime-badge"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="empId" data-i18n="empIdLabel">Employee ID*</label>
+                            <input type="text" id="empId" placeholder="Employee ID" data-i18n-placeholder="empIdPlaceholder" required />
+                        </div>
+
+                        <div class="form-field">
+                            <label for="empName" data-i18n="empNameLabel">Employee Name*</label>
+                            <input type="text" id="empName" placeholder="Employee Name" data-i18n-placeholder="empNamePlaceholder" required />
+                        </div>
+
+                        <div class="form-field">
+                            <label for="empPhone" data-i18n="emailAddressLabel">Email Address</label>
+                            <input type="email" id="empPhone" placeholder="Enter email address" data-i18n-placeholder="emailAddressPlaceholder" />
+                        </div>
+
+                        <div class="form-field">
+                            <label for="advanceAmount" data-i18n="advanceAmtLabel">Advance Amount (₹)</label>
+                            <input type="number" step="0.01" min="0" id="advanceAmount" placeholder="Advance Amount (₹)" data-i18n-placeholder="advanceAmtPlaceholder" />
+                        </div>
+
+                        <div class="form-field">
+                            <label for="deductedAmount" data-i18n="deductedAmtLabel">Deducted Amount (₹)</label>
+                            <input type="number" step="0.01" min="0" id="deductedAmount" placeholder="Deducted Amount (₹)" data-i18n-placeholder="deductedAmtPlaceholder" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" data-i18n="submitEntryBtn">Submit</button>
+                </form>
+            </section>
+
+            <!-- TAB 2: ADVANCE & DEDUCTION STATEMENT -->
+            <section id="page-statement" class="page-view card-panel hidden">
+                <div class="ledger-toolbar">
+                    <div>
+                        <h2 data-i18n="ledgerTitle">ALL EMPLOYEES ADVANCE LEDGER STATEMENT</h2>
+                        <p class="muted-meta">
+                            <span data-i18n="totalEmployeesLabel">Total Employees</span>:
+                            <strong id="storedEmployeesCount">0</strong>
+                        </p>
+                    </div>
+
+                    <div class="ledger-actions no-print">
+                        <label class="btn-secondary" style="cursor: pointer;">
+                            <span data-i18n="importCsvBtn">Import Excel (CSV)</span>
+                            <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="importFromCSV(event)" />
+                        </label>
+                        <button type="button" class="btn-secondary" onclick="exportToCSV()" data-i18n="exportCsvBtn">Export Excel (CSV)</button>
+                        <button type="button" class="btn-print" onclick="printAllEmployees()" data-i18n="printAllBtn">Print All</button>
+                        <button type="button" class="btn-logout" onclick="deleteAllEmployeeRecords()" data-i18n="deleteAllBtn">Delete All</button>
+                    </div>
+                </div>
+
+                <div class="filter-bar no-print">
+                    <div class="form-field" style="min-width: 240px;">
+                        <label for="employee-search" data-i18n="searchEmployeeLabel">Search Employee Name</label>
+                        <input type="text" id="employee-search" placeholder="Type name" data-i18n-placeholder="searchPlaceholder" />
+                    </div>
+                </div>
+
+                <div id="csv-import-summary-banner" class="import-summary-banner hidden no-print">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                        <div id="csv-import-summary-text"></div>
+                        <button type="button" class="modal-close-btn" onclick="closeImportSummaryBanner()" aria-label="Close">&times;</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="col-align-center">#</th>
+                                <th class="col-align-left" data-i18n="colName">Name</th>
+                                <th class="col-align-left" data-i18n="emailAddressLabel">Email Address</th>
+                                <th class="col-align-right" data-i18n="colTotalAdvance">Total Advance</th>
+                                <th class="col-align-right" data-i18n="colTotalDeducted">Total Deducted</th>
+                                <th class="col-align-right" data-i18n="colBalance">Balance</th>
+                                <th class="col-align-center" data-i18n="colStatus">Status</th>
+                                <th class="col-align-center" data-i18n="colLastUpdated">Last Updated</th>
+                                <th class="no-print col-align-center" data-i18n="colAction">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 3: TRANSACTION HISTORY -->
+            <section id="page-history" class="page-view card-panel hidden">
+                <div class="ledger-toolbar">
+                    <h2 data-i18n="txnHistoryTitle">TRANSACTION REPORT HISTORY</h2>
+                    <div class="ledger-actions no-print">
+                        <button type="button" class="btn-print" onclick="printTransactionHistory()" data-i18n="printHistoryBtn">Print History</button>
+                        <button type="button" class="btn-logout" onclick="deleteAllTransactionHistory()" data-i18n="deleteAllHistoryBtn">Delete All</button>
+                    </div>
+                </div>
+
+                <div class="filter-bar no-print">
+                    <div class="form-field">
+                        <label for="employee-select" data-i18n="selectEmployeeLabel">Select Employee:</label>
+                        <select id="employee-select">
+                            <option value="ALL">All Employees</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="year-select" data-i18n="yearLabel">Year:</label>
+                        <select id="year-select">
+                            <option value="ALL">All Years</option>
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="col-align-center" data-i18n="txnId">S.No</th>
+                                <th class="col-align-left" data-i18n="empNameShort">Emp Name</th>
+                                <th class="col-align-center" data-i18n="txnType">Type</th>
+                                <th class="col-align-right" data-i18n="txnAmount">Amount</th>
+                                <th class="col-align-center" data-i18n="txnDateTime">Date &amp; Time</th>
+                                <th class="no-print col-align-center" data-i18n="colAction">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- EDIT EMPLOYEE MODAL -->
+    <div id="edit-record-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Edit Employee Record</h3>
+                <button type="button" id="close-edit-modal-btn" class="modal-close-btn">&times;</button>
+            </div>
+
+            <form id="edit-record-form">
+                <input type="hidden" id="edit-emp-id" />
+
+                <div class="form-group">
+                    <label for="edit-emp-name">Employee Name</label>
+                    <input type="text" id="edit-emp-name" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-emp-phone">Email Address</label>
+                    <input type="email" id="edit-emp-phone" placeholder="Enter email address" />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-entry-type-select">Entry Type</label>
+                    <select id="edit-entry-type-select">
+                        <option value="">-- Select --</option>
+                        <option value="ADVANCE">ADVANCE</option>
+                        <option value="DEDUCTION">DEDUCTION</option>
+                    </select>
+                </div>
+
+                <div id="edit-advance-group" class="form-group hidden">
+                    <label for="edit-advance-amt">Add Advance Amount (₹)</label>
+                    <input type="number" step="0.01" min="0" id="edit-advance-amt" />
+                </div>
+
+                <div id="edit-deducted-group" class="form-group hidden">
+                    <label for="edit-deducted-amt">Add Deducted Amount (₹)</label>
+                    <input type="number" step="0.01" min="0" id="edit-deducted-amt" />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-status-select">Status Option</label>
+                    <select id="edit-status-select">
+                        <option value="">-- Auto --</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Cleared">Cleared</option>
+                        <option value="Not Updated">Not Updated</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-entry-date">Date</label>
+                    <input type="date" id="edit-entry-date" />
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-edit-modal-btn" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

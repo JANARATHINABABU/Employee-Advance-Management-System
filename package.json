@@ -1,0 +1,15 @@
+{
+  "name": "employee-advance-ledger-management",
+  "version": "1.0.0",
+  "description": "Employee Salary Advance & Deduction Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "nodemailer": "^10.6.4",
+    "sqlite3": "^5.1.7"
+  }
+}
