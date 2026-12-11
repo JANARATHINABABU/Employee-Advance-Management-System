@@ -164,6 +164,12 @@ function requireAccount(req, res, next) {
 const otpStore = new Map();
 
 function createMailTransporter() {
+    const timeouts = {
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000
+    };
+
     const host = process.env.SMTP_HOST;
     const port = Number(process.env.SMTP_PORT || 587);
     const user = process.env.SMTP_USER;
@@ -174,7 +180,8 @@ function createMailTransporter() {
             host,
             port,
             secure: port === 465,
-            auth: { user, pass }
+            auth: { user, pass },
+            ...timeouts
         });
     }
 
@@ -187,7 +194,8 @@ function createMailTransporter() {
             auth: {
                 user: gmailUser,
                 pass: gmailPass
-            }
+            },
+            ...timeouts
         });
     }
 
@@ -209,15 +217,10 @@ async function dispatchEmail({ to, subject, text, html }) {
     }
 
     if (!mailTransporter) {
-        console.log(`\n========================================`);
-        console.log(`[MAIL NOT CONFIGURED - TERMINAL LOG] To: ${recipient}`);
-        console.log(`Subject: ${subject}`);
-        console.log(text);
-        console.log(`========================================\n`);
         return {
-            success: true,
-            simulated: true,
-            message: `OTP generated for ${recipient} (configure GMAIL_USER & GMAIL_APP_PASSWORD in .env for inbox delivery).`
+            success: false,
+            simulated: false,
+            message: 'Mail service is not configured. Set GMAIL_USER and GMAIL_APP_PASSWORD in Render Environment Variables.'
         };
     }
 
@@ -232,18 +235,14 @@ async function dispatchEmail({ to, subject, text, html }) {
         return {
             success: true,
             simulated: false,
-            message: `OTP sent to ${recipient}.`
+            message: `6-digit OTP sent to ${recipient}.`
         };
     } catch (mailErr) {
-        console.error('SMTP send failed, falling back to terminal log:', mailErr.message);
-        console.log(`\n========================================`);
-        console.log(`[MAIL FALLBACK LOG] To: ${recipient}`);
-        console.log(text);
-        console.log(`========================================\n`);
+        console.error('SMTP send failed:', mailErr.message);
         return {
-            success: true,
-            simulated: true,
-            message: `OTP generated for ${recipient} (check terminal if email delivery fails).`
+            success: false,
+            simulated: false,
+            message: 'Unable to deliver OTP email right now. Please check Gmail App Password / network settings and try again.'
         };
     }
 }
@@ -326,8 +325,9 @@ app.post('/api/otp/send', async (req, res) => {
         const otp = String(crypto.randomInt(100000, 999999));
         const expiresInSeconds = 60;
         const expiresAt = Date.now() + expiresInSeconds * 1000;
+        const cacheKey = `${purpose}:${email}`;
 
-        otpStore.set(`${purpose}:${email}`, {
+        otpStore.set(cacheKey, {
             otp,
             expiresAt,
             verified: false
@@ -347,6 +347,14 @@ app.post('/api/otp/send', async (req, res) => {
                 </div>
             `
         });
+
+        if (!mailResult.success) {
+            otpStore.delete(cacheKey);
+            return res.json({
+                success: false,
+                message: mailResult.message || 'Failed to send OTP email.'
+            });
+        }
 
         return res.json({
             success: true,
@@ -804,7 +812,7 @@ app.post('/api/notifications/send', requireAccount, async (req, res) => {
     }
 });
 
-app.get('*', (req, res) => {
+app.use((req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
