@@ -203,12 +203,52 @@ function createMailTransporter() {
 }
 
 const mailTransporter = createMailTransporter();
+const RESEND_API_KEY = String(process.env.EMAIL_API_KEY || process.env.RESEND_API_KEY || '').trim();
 const FROM_ADDRESS =
-    process.env.MAIL_FROM ||
-    process.env.GMAIL_USER ||
-    process.env.SMTP_USER ||
-    process.env.EMAIL_USER ||
-    'noreply@standardengineering.local';
+    String(
+        process.env.FROM_EMAIL ||
+        process.env.MAIL_FROM ||
+        process.env.GMAIL_USER ||
+        process.env.SMTP_USER ||
+        process.env.EMAIL_USER ||
+        'onboarding@resend.dev'
+    ).trim();
+
+async function sendViaResendApi({ to, subject, text, html }) {
+    if (!RESEND_API_KEY) {
+        return { handled: false };
+    }
+
+    const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${RESEND_API_KEY}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            from: FROM_ADDRESS.includes('<') ? FROM_ADDRESS : `${COMPANY_NAME} <${FROM_ADDRESS}>`,
+            to: [to],
+            subject,
+            text,
+            html
+        }),
+        signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Resend API error (${response.status}): ${errText}`);
+    }
+
+    return {
+        handled: true,
+        result: {
+            success: true,
+            simulated: false,
+            message: `6-digit OTP sent to ${to}.`
+        }
+    };
+}
 
 async function dispatchEmail({ to, subject, text, html }) {
     const recipient = String(to || '').trim();
@@ -216,11 +256,27 @@ async function dispatchEmail({ to, subject, text, html }) {
         return { success: false, message: 'Invalid email address.' };
     }
 
+    if (RESEND_API_KEY) {
+        try {
+            const resendResp = await sendViaResendApi({ to: recipient, subject, text, html });
+            if (resendResp.handled) {
+                return resendResp.result;
+            }
+        } catch (apiErr) {
+            console.error('Resend API send failed:', apiErr.message);
+            return {
+                success: false,
+                simulated: false,
+                message: 'Unable to deliver OTP email right now. Please check EMAIL_API_KEY / FROM_EMAIL settings and try again.'
+            };
+        }
+    }
+
     if (!mailTransporter) {
         return {
             success: false,
             simulated: false,
-            message: 'Mail service is not configured. Set GMAIL_USER and GMAIL_APP_PASSWORD in Render Environment Variables.'
+            message: 'Mail service is not configured. Set EMAIL_API_KEY and FROM_EMAIL in Render Environment Variables.'
         };
     }
 
